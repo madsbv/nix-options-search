@@ -6,7 +6,7 @@ use super::{
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
-pub(crate) struct AppConfig {
+pub struct AppConfig {
     #[allow(dead_code)]
     pub(crate) sources: Vec<SourceConfig>,
     pub(crate) cache_duration: Option<std::time::Duration>,

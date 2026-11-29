@@ -24,13 +24,12 @@ pub(super) fn default_cache_dir() -> PathBuf {
     let dir = std::env::var(format!("{}_CACHE", project_env_name()))
         .ok()
         .map(PathBuf::from);
-    if let Some(s) = dir {
-        s
-    } else if let Some(proj_dirs) = project_directory() {
-        proj_dirs.cache_dir().to_path_buf()
-    } else {
-        PathBuf::from(".").join(".cache")
-    }
+    dir.unwrap_or_else(|| {
+        project_directory().map_or_else(
+            || PathBuf::from(".").join(".cache"),
+            |proj_dirs| proj_dirs.cache_dir().to_path_buf(),
+        )
+    })
 }
 
 /// Log location is determined by the first found option of:
@@ -42,13 +41,12 @@ pub(super) fn default_log_file() -> PathBuf {
     let dir = std::env::var(format!("{}_LOG", project_env_name()))
         .ok()
         .map(PathBuf::from);
-    if let Some(s) = dir {
-        s
-    } else if let Some(proj_dirs) = project_directory() {
-        proj_dirs.data_dir().to_path_buf()
-    } else {
-        PathBuf::from(".").join(".log")
-    }
+    dir.unwrap_or_else(|| {
+        project_directory().map_or_else(
+            || PathBuf::from(".").join(".log"),
+            |proj_dirs| proj_dirs.data_dir().to_path_buf(),
+        )
+    })
     .join(format!("{PROJECT_NAME}.log"))
 }
 
@@ -57,16 +55,15 @@ pub(super) fn default_log_file() -> PathBuf {
 /// - The OS standard config directory (usually in `$HOME/.config/nox/` on Linux, `$HOME/Library/Application Support/` on Mac),
 ///
 /// If neither is found, try to read a nox.toml in the current directory, which will be created if it does not exist.
-pub(crate) fn default_config_file() -> PathBuf {
+pub fn default_config_file() -> PathBuf {
     let dir = std::env::var(format!("{}_CONFIG", project_env_name()))
         .ok()
         .map(PathBuf::from);
-    if let Some(s) = dir {
-        s
-    } else if let Some(proj_dirs) = project_directory() {
-        proj_dirs.config_dir().to_path_buf()
-    } else {
-        PathBuf::from(".")
-    }
+    dir.unwrap_or_else(|| {
+        project_directory().map_or_else(
+            || PathBuf::from("."),
+            |proj_dirs| proj_dirs.config_dir().to_path_buf(),
+        )
+    })
     .join(format!("{PROJECT_NAME}.toml"))
 }

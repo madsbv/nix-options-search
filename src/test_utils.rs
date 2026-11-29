@@ -14,7 +14,7 @@ use std::{
     sync::LazyLock,
 };
 
-pub(crate) struct SourceWithHTML {
+pub struct SourceWithHTML {
     pub(crate) source: Source,
     pub(crate) data: SourceData,
     pub(crate) data_html: String,
@@ -22,7 +22,7 @@ pub(crate) struct SourceWithHTML {
     expectations: SourceExpectations,
 }
 
-pub(crate) static BUILTIN_SOURCES_WITH_HTML: LazyLock<[SourceWithHTML; 7]> = LazyLock::new(|| {
+pub static BUILTIN_SOURCES_WITH_HTML: LazyLock<[SourceWithHTML; 7]> = LazyLock::new(|| {
     let base_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testing/data");
     BUILTIN_SOURCES_EXPECTATIONS
         .clone()

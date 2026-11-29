@@ -8,8 +8,8 @@ use tl::{HTMLTag, NodeHandle, Parser, ParserOptions, VDom};
 use tracing::{trace, warn};
 
 /// A fully parsed option entity with fields formatted as raw text ready to print
-#[derive(Clone, Debug, Encode, Decode, PartialEq)]
-pub(crate) struct OptText {
+#[derive(Clone, Debug, Encode, Decode, PartialEq, Eq)]
+pub struct OptText {
     pub(crate) id: String,
     pub(crate) name: String,
     pub(crate) description: String,
@@ -22,34 +22,34 @@ pub(crate) struct OptText {
 
 /// Structure of data/index.html (nix-darwin): Each option header is in a `<dt>`, associated description, type, default, example and link to docs is in a `<dd>`.
 /// This method assumes that there's an equal number of `<dt>` and `<dd>` tags, and that they come paired up one after the other. If the number of `<dt>` and `<dd>` tags don't match, this panics. If they are out of order, we have no way of catching it, so the output will just be meaningless.
-pub(crate) fn parse_options(html: &str) -> Result<Vec<OptText>> {
+pub fn parse_options(html: &str) -> Result<Vec<OptText>> {
     let dom = tl::parse(html, ParserOptions::default())?;
     let p = dom.parser();
     // TODO: To parse the Nixpkgs reference manual ("https://nixos.org/manual/nixpkgs/stable/"), would it help to pull out dl lists first and then parse dt/dd tags pairwise in each list?
-    let dt_tags = dom
+    let term_tags = dom
         .query_selector("dt")
         .expect("dt is a valid CSS selector")
         .collect::<Vec<_>>();
-    let dd_tags = dom
+    let description_tags = dom
         .query_selector("dd")
         .expect("dd is a valid CSS selector")
         .collect::<Vec<_>>();
 
     ensure!(
-        dt_tags.len() == dd_tags.len(),
+        term_tags.len() == description_tags.len(),
         "Should have {} dt tags = {} dd tags",
-        dt_tags.len(),
-        dd_tags.len()
+        term_tags.len(),
+        description_tags.len()
     );
 
-    Ok(std::iter::zip(dt_tags, dd_tags)
+    Ok(std::iter::zip(term_tags, description_tags)
         .filter_map(|(dt, dd)| OptParser::new(dt, dd, p).parse())
         .map(std::convert::Into::into)
         .collect())
 }
 
 /// Different data sources expose version information in different ways, so we try multiple methods in hopes of eventually succeeding.
-pub(crate) fn parse_version(html: &str) -> Result<Option<String>> {
+pub fn parse_version(html: &str) -> Result<Option<String>> {
     let dom = tl::parse(html, ParserOptions::default())?;
     let sub = parse_version_by_subtitle(&dom);
     if sub.is_some() {
@@ -210,7 +210,7 @@ fn read_html_strip_prefix(s: &str, pre: Option<&str>) -> String {
     let dec = TrivialDecorator::new();
     let pre = pre.unwrap_or("");
     from_read_with_decorator(s.as_bytes(), 10000, dec)
-        .unwrap_or(s.to_string())
+        .unwrap_or_else(|_| s.to_string())
         .trim_start_matches(pre)
         .trim()
         .to_string()
@@ -269,7 +269,7 @@ struct OptParser<'a> {
 }
 
 impl<'dom> OptParser<'dom> {
-    fn new(dt: NodeHandle, dd: NodeHandle, p: &'dom Parser) -> OptParser<'dom> {
+    const fn new(dt: NodeHandle, dd: NodeHandle, p: &'dom Parser) -> Self {
         OptParser { dt, dd, p }
     }
 
@@ -341,6 +341,8 @@ impl<'dom> OptParser<'dom> {
 
     fn split_tags(&self) -> Option<Vec<Vec<HTMLTag<'dom>>>> {
         // Can we simplify this unholy incantation?
+        // Clippy is wrong about the collect being needless
+        #[allow(clippy::needless_collect)]
         let dd_tags = self
             .dd
             .get(self.p)?

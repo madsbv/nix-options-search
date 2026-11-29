@@ -5,20 +5,20 @@ use std::{
     time::Duration,
 };
 
-pub(crate) fn initialize_cache_dir(config: &AppConfig) -> Result<()> {
+pub fn initialize_cache_dir(config: &AppConfig) -> Result<()> {
     if let Some(dir) = &config.cache_dir {
         std::fs::create_dir_all(dir)?;
     }
     Ok(())
 }
 
-pub(crate) struct CacheConfig {
-    pub(crate) file: Option<PathBuf>,
-    pub(crate) duration: Option<Duration>,
+pub struct CacheConfig {
+    pub file: Option<PathBuf>,
+    pub duration: Option<Duration>,
 }
 
 /// The possible statuses of a cache file
-pub(crate) enum CacheStatus {
+pub enum CacheStatus {
     Fresh,
     Outdated,
     Missing,
@@ -27,7 +27,7 @@ pub(crate) enum CacheStatus {
 }
 
 /// The validity states of cached data, independently of age considerations
-pub(crate) enum CacheValidity {
+pub enum CacheValidity {
     /// Use cache directly
     Good,
     /// Try to get fresh data, but if that fails, the cache may be used as a fallback
@@ -36,7 +36,7 @@ pub(crate) enum CacheValidity {
     Unusable,
 }
 
-pub(crate) trait Cacheable {
+pub trait Cacheable {
     type WithData: bitcode::Encode + for<'a> bitcode::Decode<'a>;
     const ZSTD_COMPRESSION_LEVEL: i32 = 0;
 
@@ -133,7 +133,7 @@ pub(crate) trait Cacheable {
         Err(eyre!("Failed to get fresh data and no valid cache found"))
     }
 }
-pub(crate) enum MaybeCache<T> {
+pub enum MaybeCache<T> {
     Outdated,
     Good(T),
     Fallback(T),

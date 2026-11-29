@@ -16,7 +16,7 @@ use tracing::debug;
 use tui_widget_list::{ListBuilder, ListState, ListView};
 
 // XXX: Optimization idea: Have a "results cache stack" where, each time search_string is appended to, we push the current search results; and when Backspace is pressed, instead of re-searching we just pop the stack. On tab change, we have to clear the stack. Might not be worth it.
-pub(crate) struct App {
+pub struct App {
     search_string: String,
     pages: Vec<Finder>,
     // An integer in `0..self.pages.len()`
@@ -29,8 +29,8 @@ pub(crate) struct App {
 }
 
 impl App {
-    pub(crate) fn new(config: &'static AppConfig) -> App {
-        App {
+    pub fn new(config: &'static AppConfig) -> Self {
+        Self {
             search_string: String::new(),
             pages: config
                 .sources
@@ -53,10 +53,10 @@ impl App {
 
     // Test-only constructor that follows same internal logic as production
     #[cfg(test)]
-    pub(crate) fn new_with_test_data() -> App {
+    pub fn new_with_test_data() -> Self {
         use crate::test_utils::create_test_finders;
 
-        App {
+        Self {
             search_string: String::new(),
             pages: create_test_finders(),
             active_page: 0,
@@ -90,7 +90,7 @@ impl App {
 }
 
 impl App {
-    pub(crate) fn run<B: Backend>(&mut self, terminal: &mut Terminal<B>) -> Result<()> {
+    pub fn run<B: Backend>(&mut self, terminal: &mut Terminal<B>) -> Result<()> {
         while !self.exit {
             terminal.draw(|frame| self.render_frame(frame))?;
             self.handle_events()?;
@@ -106,7 +106,7 @@ impl App {
         // If recv sees that results are waiting while we're waiting for user input, return early and render the pending results.
         // NOTE: Semantically, this should really be a `select!` statement in async context.
         // This polling does take an appreciable amount of CPU time.
-        while let Ok(false) = event::poll(Duration::from_millis(500)) {
+        while matches!(event::poll(Duration::from_millis(500)), Ok(false)) {
             if self.pages[self.active_page]
                 .results_waiting
                 .load(std::sync::atomic::Ordering::Relaxed)
@@ -207,7 +207,7 @@ impl App {
                 Constraint::Min(0),
             ])
             .split(area);
-        let tabs = Tabs::new(self.pages.iter().map(Finder::name).collect::<Vec<_>>())
+        let tabs = Tabs::new(self.pages.iter().map(Finder::name))
             .block(Block::default().title("Tabs").borders(Borders::ALL))
             .style(Style::default().white())
             .highlight_style(Style::default().yellow())
@@ -253,16 +253,14 @@ impl App {
 
         let results_list = ListView::new(results_list_builder, results.len()).block(results_block);
 
-        self.selected_item = if let Some(i) = self.result_list_state.selected {
+        self.selected_item = self.result_list_state.selected.and_then(|i| {
             results
                 .get(i)
                 // If the .get(i) call returns None, it's because we used to have more search results
                 // before the search term was changed, and now the selection index is out of bounds.
-                .or(results.last())
+                .or_else(|| results.last())
                 .map(|s| s.content.clone())
-        } else {
-            None
-        };
+        });
 
         results_list.render(area, buf, &mut self.result_list_state);
     }

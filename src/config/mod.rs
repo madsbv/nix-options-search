@@ -2,14 +2,14 @@ use crate::cli::Cli;
 use color_eyre::eyre::Result;
 
 mod app_config;
-pub(crate) mod consts;
+pub mod consts;
 mod project_paths;
 mod user_config;
-pub(crate) use app_config::AppConfig;
-pub(crate) use project_paths::default_config_file;
-pub(crate) use user_config::{default_config_toml, SourceConfig, UserConfig};
+pub use app_config::AppConfig;
+pub use project_paths::default_config_file;
+pub use user_config::{default_config_toml, SourceConfig, UserConfig};
 
-pub(crate) fn initialize(cli: &Cli) -> Result<AppConfig> {
+pub fn initialize(cli: &Cli) -> Result<AppConfig> {
     // Build user config from config file and possible environment variables
     let config_file = cli
         .config

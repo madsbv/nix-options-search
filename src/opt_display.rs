@@ -22,7 +22,7 @@ impl OptListItem {
     const DEFAULT_HEIGHT: u16 = 4;
 
     pub fn new(value: OptText) -> Self {
-        OptListItem {
+        Self {
             content: value,
             style: Style::default(),
         }
@@ -112,6 +112,6 @@ impl OptListItem {
         let example_height = (self.content.example.len() as u16 * 3) / width;
 
         // Integer division truncates decimals
-        (description_height.max(example_height) + 3).max(OptListItem::DEFAULT_HEIGHT)
+        (description_height.max(example_height) + 3).max(Self::DEFAULT_HEIGHT)
     }
 }

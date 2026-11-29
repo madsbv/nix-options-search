@@ -13,8 +13,8 @@ use super::{
     project_paths::{self, project_env_name},
 };
 
-#[derive(PartialEq, Debug, Deserialize, Serialize)]
-pub(crate) struct UserConfig {
+#[derive(PartialEq, Debug, Deserialize, Serialize, Eq)]
+pub struct UserConfig {
     /// Order matters
     pub(super) sources: Vec<SourceConfig>,
     pub(super) use_cache: bool,
@@ -30,8 +30,8 @@ pub(crate) struct UserConfig {
 
 // Source specification loaded from user config.
 // Combine with global cache config to get an actual source.
-#[derive(Debug, Clone, Encode, Decode, PartialEq, Deserialize, Serialize)]
-pub(crate) struct SourceConfig {
+#[derive(Debug, Clone, Encode, Decode, PartialEq, Deserialize, Serialize, Eq)]
+pub struct SourceConfig {
     /// The name/title of the source
     pub(crate) name: String,
     /// The url with data to parse
@@ -47,17 +47,17 @@ impl Default for UserConfig {
             use_cache: true,
             auto_refresh_cache: true,
             cache_duration: Duration::from_secs(7 * 24 * 60 * 60),
-            cache_dir: project_paths::default_cache_dir().clone(),
+            cache_dir: project_paths::default_cache_dir(),
             enable_logging: true,
             log_level: String::from("error"),
-            log_file: project_paths::default_log_file().clone(),
+            log_file: project_paths::default_log_file(),
         }
     }
 }
 
 impl UserConfig {
     fn figment(config_file: &Path) -> Figment {
-        Figment::from(Serialized::defaults(UserConfig::default()))
+        Figment::from(Serialized::defaults(Self::default()))
             .merge(Toml::file(config_file))
             .merge(Env::prefixed(format!("{}_", project_env_name()).as_str()))
     }
@@ -71,7 +71,7 @@ impl UserConfig {
     }
 }
 
-pub(crate) fn default_config_toml() -> String {
+pub fn default_config_toml() -> String {
     // File paths have to be computed at runtime because of differences between operating systems, if nothing else.
     let def = UserConfig::default();
     format!(

@@ -63,8 +63,9 @@ unused = {level = "warn", priority = -1}
 
 [lints.clippy]
 all = {level = "warn", priority = -1}
-pedantic = {level = "warn", priority = -1}
 cargo = {level = "warn", priority = -1}
-unwrap_used = "warn"
+unwrap_used = "deny"
 multiple_crate_versions = "deny"
-similar_names = "allow"
+enum_glob_use = "deny"
+pedantic = "deny"
+nursery = "deny"

@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use std::fmt;
 use tracing::{error, instrument};
 
-#[derive(Debug, Clone, Encode, Decode, PartialEq, Deserialize, Serialize)]
-pub(crate) struct Source {
+#[derive(Debug, Clone, Encode, Decode, PartialEq, Deserialize, Serialize, Eq)]
+pub struct Source {
     pub(crate) inner: SourceConfig,
 }
 
@@ -112,8 +112,8 @@ impl fmt::Display for Source {
     }
 }
 
-#[derive(Clone, Debug, Encode, Decode, PartialEq)]
-pub(crate) struct SourceData {
+#[derive(Clone, Debug, Encode, Decode, PartialEq, Eq)]
+pub struct SourceData {
     pub(crate) source: Source,
     pub(crate) opts: Vec<OptText>,
     pub(crate) version: String,

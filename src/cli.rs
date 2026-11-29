@@ -10,7 +10,7 @@ use tracing::debug;
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
-pub(crate) struct Cli {
+pub struct Cli {
     /// Path to a custom config file
     #[arg(short, long, value_name = "FILE")]
     pub(crate) config: Option<PathBuf>,

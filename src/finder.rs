@@ -12,13 +12,13 @@ use std::time::Duration;
 use tracing::debug;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) enum InputStatus {
+pub enum InputStatus {
     Unchanged,
     Append,
     Change,
 }
 
-pub(crate) struct Finder {
+pub struct Finder {
     source: Source,
     version: Arc<OnceLock<String>>,
     searcher: Nucleo<OptText>,
@@ -44,16 +44,18 @@ impl Finder {
         cache_duration: Option<Duration>,
     ) -> Self {
         let source_clone = source.clone();
-        let data_fn = data_fn.unwrap_or(Box::new(move || {
-            let res = source_clone.get_data(&CacheConfig {
-                file: cache_dir.map(|p| p.join(format!("{source_clone}.zst"))),
-                duration: cache_duration,
-            });
-            if res.is_err() {
-                debug!(?res);
-            }
-            res
-        }));
+        let data_fn = data_fn.unwrap_or_else(|| {
+            Box::new(move || {
+                let res = source_clone.get_data(&CacheConfig {
+                    file: cache_dir.map(|p| p.join(format!("{source_clone}.zst"))),
+                    duration: cache_duration,
+                });
+                if res.is_err() {
+                    debug!(?res);
+                }
+                res
+            })
+        });
 
         let results_waiting = Arc::new(AtomicBool::new(false));
         let results_sender = Arc::clone(&results_waiting);
@@ -62,7 +64,7 @@ impl Finder {
         });
         let version = Arc::new(OnceLock::new());
         let (searcher, _handle) = new_searcher(data_fn, version.clone(), notify);
-        Finder {
+        Self {
             source,
             version,
             searcher,
