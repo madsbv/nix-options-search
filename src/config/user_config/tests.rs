@@ -32,6 +32,20 @@ fn documented_default_config_is_correct() -> Result<()> {
             eprintln!("{:#?}", internal_defaults.sources);
             eprintln!("documented_defaults.sources:");
             eprintln!("{:#?}", documented_defaults.sources);
+            for (i, (a, b)) in internal_defaults
+                .sources
+                .iter()
+                .zip(documented_defaults.sources.iter())
+                .enumerate()
+            {
+                if a != b {
+                    eprintln!("source[{i}] mismatch:\n  internal: {a:#?}\n  documented: {b:#?}");
+                }
+            }
+            assert_eq!(
+                internal_defaults.sources.len(),
+                documented_defaults.sources.len()
+            );
             panic!("internal_defaults.sources and documented_defaults.sources are different");
         }
         assert_eq!(internal_defaults, documented_defaults);

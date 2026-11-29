@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+"""Download HTML fixtures for the `nixos-render-docs-html` parser (local-dev only).
+
+Does not run in CI. options-json fixtures are maintained separately under
+testing/data/options-json/ (see testing/README.md).
+"""
 import argparse
 import subprocess
 import urllib.error
@@ -100,7 +105,7 @@ def get_git_root():
 
 
 def main():
-    # Automatically determine the target directory: <git-root>/testing/data
+    # Automatically determine the target directory: <git-root>/testing/data/nixos-render-docs-html
     git_root = get_git_root()
     default_base_dir = git_root / "testing" / "data"
     # Setup CLI argument parsing
@@ -109,7 +114,7 @@ def main():
         "output",
         nargs="?",
         default=default_base_dir,
-        help="Optional base directory for downloads (defaults to $(git rev-parse --show-toplevel)/testing/data)",
+        help="Optional base directory for downloads (defaults to $(git rev-parse --show-toplevel)/testing/data/nixos-render-docs-html)",
     )
     args = parser.parse_args()
 

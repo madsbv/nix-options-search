@@ -1,0 +1,985 @@
+{
+  "_module.args": {
+    "declarations": [
+      {
+        "name": "<nixpkgs/lib/modules.nix>",
+        "url": "https://github.com/NixOS/nixpkgs/blob/master/lib/modules.nix"
+      }
+    ],
+    "description": "Additional arguments passed to each module in addition to ones\nlike `lib`, `config`,\nand `pkgs`, `modulesPath`.\n\nThis option is also available to all submodules. Submodules do not\ninherit args from their parent module, nor do they provide args to\ntheir parent module or sibling submodules. The sole exception to\nthis is the argument `name` which is provided by\nparent modules to a submodule and contains the attribute name\nthe submodule is bound to, or a unique generated name if it is\nnot bound to an attribute.\n\nSome arguments are already passed by default, of which the\nfollowing *cannot* be changed with this option:\n- {var}`lib`: The nixpkgs library.\n- {var}`config`: The results of all options after merging the values from all modules together.\n- {var}`options`: The options declared in all modules.\n- {var}`specialArgs`: The `specialArgs` argument passed to `evalModules`.\n- All attributes of {var}`specialArgs`\n\n  Whereas option values can generally depend on other option values\n  thanks to laziness, this does not apply to `imports`, which\n  must be computed statically before anything else.\n\n  For this reason, callers of the module system can provide `specialArgs`\n  which are available during import resolution.\n\n  For NixOS, `specialArgs` includes\n  {var}`modulesPath`, which allows you to import\n  extra modules from the nixpkgs package tree without having to\n  somehow make the module aware of the location of the\n  `nixpkgs` or NixOS directories.\n  ```\n  { modulesPath, ... }: {\n    imports = [\n      (modulesPath + \"/profiles/minimal.nix\")\n    ];\n  }\n  ```\n\nFor NixOS, the default value for this option includes at least this argument:\n- {var}`pkgs`: The nixpkgs package set according to\n  the {option}`nixpkgs.pkgs` option.\n",
+    "loc": [
+      "_module",
+      "args"
+    ],
+    "readOnly": false,
+    "type": "lazy attribute set of raw value"
+  },
+  "accounts.calendar.accounts": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/programs/qcal.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/programs/qcal.nix"
+      },
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "{ }"
+    },
+    "description": "List of calendars.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts"
+    ],
+    "readOnly": false,
+    "type": "attribute set of (submodule)"
+  },
+  "accounts.calendar.accounts.<name>.khal.addresses": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "[ ]"
+    },
+    "description": "Email addresses to be associated with this account. Used to check the\nparticipation status (\"PARTSTAT\"), refer to khal documentation.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "khal",
+      "addresses"
+    ],
+    "readOnly": false,
+    "type": "list of string"
+  },
+  "accounts.calendar.accounts.<name>.khal.color": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "Color in which events in this calendar are displayed.\nFor instance 'light green' or an RGB color '#ff0000'\n",
+    "example": {
+      "_type": "literalExpression",
+      "text": "\"light green\""
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "khal",
+      "color"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "accounts.calendar.accounts.<name>.khal.enable": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "false"
+    },
+    "description": "Whether to enable khal access.",
+    "example": {
+      "_type": "literalExpression",
+      "text": "true"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "khal",
+      "enable"
+    ],
+    "readOnly": false,
+    "type": "boolean"
+  },
+  "accounts.calendar.accounts.<name>.khal.glob": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "\"*\""
+    },
+    "description": "The glob expansion to be searched for events or birthdays when\ntype is set to discover.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "khal",
+      "glob"
+    ],
+    "readOnly": false,
+    "type": "string"
+  },
+  "accounts.calendar.accounts.<name>.khal.priority": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "10"
+    },
+    "description": "Priority of a calendar used for coloring (calendar with highest priority is preferred).\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "khal",
+      "priority"
+    ],
+    "readOnly": false,
+    "type": "signed integer"
+  },
+  "accounts.calendar.accounts.<name>.khal.readOnly": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "false"
+    },
+    "description": "Keep khal from making any changes to this account.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "khal",
+      "readOnly"
+    ],
+    "readOnly": false,
+    "type": "boolean"
+  },
+  "accounts.calendar.accounts.<name>.khal.type": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "\"calendar\""
+    },
+    "description": "Either a single calendar (calendar which is the default) or a directory with multiple calendars (discover).\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "khal",
+      "type"
+    ],
+    "readOnly": false,
+    "type": "one of \"calendar\", \"discover\""
+  },
+  "accounts.calendar.accounts.<name>.local": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "{ }"
+    },
+    "description": "Local configuration for the calendar.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "local"
+    ],
+    "readOnly": false,
+    "type": "submodule"
+  },
+  "accounts.calendar.accounts.<name>.local.encoding": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "File encoding for items, both content and file name.\nDefaults to UTF-8.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "local",
+      "encoding"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "accounts.calendar.accounts.<name>.local.fileExt": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "\".ics\""
+    },
+    "description": "The file extension to use.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "local",
+      "fileExt"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "accounts.calendar.accounts.<name>.local.path": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "\u2039accounts.calendar.basePath\u203a/\u2039name\u203a"
+    },
+    "description": "The path of the storage.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "local",
+      "path"
+    ],
+    "readOnly": false,
+    "type": "string"
+  },
+  "accounts.calendar.accounts.<name>.local.type": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "\"filesystem\""
+    },
+    "description": "The type of the storage.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "local",
+      "type"
+    ],
+    "readOnly": false,
+    "type": "one of \"filesystem\", \"singlefile\""
+  },
+  "accounts.calendar.accounts.<name>.name": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "description": "Unique identifier of the calendar. This is set to the\nattribute name of the calendar configuration.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "name"
+    ],
+    "readOnly": true,
+    "type": "string"
+  },
+  "accounts.calendar.accounts.<name>.primary": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "false"
+    },
+    "description": "Whether this is the primary account. Only one account may be\nset as primary.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "primary"
+    ],
+    "readOnly": false,
+    "type": "boolean"
+  },
+  "accounts.calendar.accounts.<name>.primaryCollection": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "The primary collection of the account. Required when an\naccount has multiple collections.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "primaryCollection"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "accounts.calendar.accounts.<name>.qcal.enable": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/programs/qcal.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/programs/qcal.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "false"
+    },
+    "description": "Whether to enable qcal access.",
+    "example": {
+      "_type": "literalExpression",
+      "text": "true"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "qcal",
+      "enable"
+    ],
+    "readOnly": false,
+    "type": "boolean"
+  },
+  "accounts.calendar.accounts.<name>.remote": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "Remote configuration for the calendar.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "remote"
+    ],
+    "readOnly": false,
+    "type": "null or (submodule)"
+  },
+  "accounts.calendar.accounts.<name>.remote.passwordCommand": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "A command that prints the password to standard output.\n",
+    "example": {
+      "_type": "literalExpression",
+      "text": "[\n  \"pass\"\n  \"caldav\"\n]"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "remote",
+      "passwordCommand"
+    ],
+    "readOnly": false,
+    "type": "null or (list of string)"
+  },
+  "accounts.calendar.accounts.<name>.remote.type": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "description": "The type of the storage.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "remote",
+      "type"
+    ],
+    "readOnly": false,
+    "type": "one of \"caldav\", \"http\", \"google_calendar\""
+  },
+  "accounts.calendar.accounts.<name>.remote.url": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "The URL of the storage.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "remote",
+      "url"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "accounts.calendar.accounts.<name>.remote.userName": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "User name for authentication.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "remote",
+      "userName"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.auth": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "Authentication settings. The default is `basic`.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "auth"
+    ],
+    "readOnly": false,
+    "type": "null or one of \"basic\", \"digest\", \"guess\""
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.authCert": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "Either a path to a certificate with a client certificate and\nthe key or a list of paths to the files with them.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "authCert"
+    ],
+    "readOnly": false,
+    "type": "null or string or list of string"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.clientIdCommand": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "A command that prints the OAuth credentials to standard\noutput.\n\nSee\n<https://vdirsyncer.pimutils.org/en/stable/config.html#google>\nfor more information.\n",
+    "example": {
+      "_type": "literalExpression",
+      "text": "[\n  \"pass\"\n  \"client_id\"\n]"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "clientIdCommand"
+    ],
+    "readOnly": false,
+    "type": "null or (list of string)"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.clientSecretCommand": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "A command that prints the OAuth credentials to standard\noutput.\n\nSee\n<https://vdirsyncer.pimutils.org/en/stable/config.html#google>\nfor more information.\n",
+    "example": {
+      "_type": "literalExpression",
+      "text": "[\n  \"pass\"\n  \"client_secret\"\n]"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "clientSecretCommand"
+    ],
+    "readOnly": false,
+    "type": "null or (list of string)"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.collections": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "The collections to synchronize between the storages.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "collections"
+    ],
+    "readOnly": false,
+    "type": "null or (list of (string or list of string))"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.conflictResolution": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "What to do in case of a conflict between the storages. Either\n`remote wins` or\n`local wins` or\na list that contains a command to run. By default, an error\nmessage is printed.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "conflictResolution"
+    ],
+    "readOnly": false,
+    "type": "null or one of \"remote wins\", \"local wins\" or list of string"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.enable": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "false"
+    },
+    "description": "Whether to enable synchronization using vdirsyncer.",
+    "example": {
+      "_type": "literalExpression",
+      "text": "true"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "enable"
+    ],
+    "readOnly": false,
+    "type": "boolean"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.itemTypes": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "Kinds of items to show. The default is to show everything.\nThis depends on particular features of the server, the results\nare not validated.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "itemTypes"
+    ],
+    "readOnly": false,
+    "type": "null or (list of string)"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.metadata": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "[ ]"
+    },
+    "description": "Metadata keys that should be synchronized when vdirsyncer\nmetasync is executed.\n",
+    "example": {
+      "_type": "literalExpression",
+      "text": "[\n  \"color\"\n  \"displayname\"\n]"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "metadata"
+    ],
+    "readOnly": false,
+    "type": "list of string"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.partialSync": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "What should happen if synchronization in one direction\nis impossible due to one storage being read-only.\nDefaults to `revert`.\n\nSee\n<https://vdirsyncer.pimutils.org/en/stable/config.html#pair-section>\nfor more information.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "partialSync"
+    ],
+    "readOnly": false,
+    "type": "null or one of \"revert\", \"error\", \"ignore\""
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.postHook": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "Command to call for each item creation and modification.\nThe command will be called with the path of the new/updated\nfile.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "postHook"
+    ],
+    "readOnly": false,
+    "type": "null or strings concatenated with \"\\n\""
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.timeRange": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "A time range to synchronize. start and end can be any Python\nexpression that returns a `datetime.datetime`\nobject.\n",
+    "example": {
+      "_type": "literalExpression",
+      "text": "{\n  end = \"datetime.now() + timedelta(days=365)\";\n  start = \"datetime.now() - timedelta(days=365)\";\n}"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "timeRange"
+    ],
+    "readOnly": false,
+    "type": "null or (submodule)"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.timeRange.end": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "description": "End of time range to show.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "timeRange",
+      "end"
+    ],
+    "readOnly": false,
+    "type": "string"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.timeRange.start": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "description": "Start of time range to show.",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "timeRange",
+      "start"
+    ],
+    "readOnly": false,
+    "type": "string"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.tokenFile": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "A file path where access tokens are stored.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "tokenFile"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.urlCommand": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "A command that prints the URL of the storage.",
+    "example": {
+      "_type": "literalExpression",
+      "text": "[\n  \"~/get-url.sh\"\n]"
+    },
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "urlCommand"
+    ],
+    "readOnly": false,
+    "type": "null or (list of string)"
+  },
+  "accounts.calendar.accounts.<name>.vdirsyncer.userAgent": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/accounts/calendar.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/accounts/calendar.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "The user agent to report to the server. Defaults to\n`vdirsyncer`.\n",
+    "loc": [
+      "accounts",
+      "calendar",
+      "accounts",
+      "<name>",
+      "vdirsyncer",
+      "userAgent"
+    ],
+    "readOnly": false,
+    "type": "null or string"
+  },
+  "home.shell.enableBashIntegration": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/misc/shell.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/misc/shell.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalMD",
+      "text": "[](#opt-home.shell.enableShellIntegration)"
+    },
+    "description": "Whether to enable Bash integration.",
+    "example": {
+      "_type": "literalExpression",
+      "text": "false"
+    },
+    "loc": [
+      "home",
+      "shell",
+      "enableBashIntegration"
+    ],
+    "readOnly": false,
+    "type": "boolean"
+  },
+  "qt.style.name": {
+    "declarations": [
+      {
+        "name": "<home-manager/modules/misc/qt.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/misc/qt.nix"
+      }
+    ],
+    "default": {
+      "_type": "literalExpression",
+      "text": "null"
+    },
+    "description": "Style to use for Qt5/Qt6 applications. Case-insensitive.\n\nSome examples are\n\n`adwaita`, `adwaita-dark`, `adwaita-highcontrast`, `adwaita-highcontrastinverse`\n: Use the Adwaita style from\n  [`adwaita-qt`](https://github.com/FedoraQt/adwaita-qt)\n\n`breeze`\n: Use the Breeze style from\n  [`breeze`](https://github.com/KDE/breeze)\n\n`bb10bright`, `bb10dark`, `cde`, `cleanlooks`, `gtk2`, `motif`, `plastique`\n: Use styles from\n  [`qtstyleplugins`](https://github.com/qt/qtstyleplugins)\n\n`kvantum`\n: Use styles from\n  [`kvantum`](https://github.com/tsujan/Kvantum)\n",
+    "example": {
+      "_type": "literalExpression",
+      "text": "\"adwaita-dark\""
+    },
+    "loc": [
+      "qt",
+      "style",
+      "name"
+    ],
+    "readOnly": false,
+    "relatedPackages": "- [`pkgs.adwaita-qt`](\n    https://search.nixos.org/packages?show=adwaita-qt&sort=relevance&query=adwaita-qt\n  )\n- [`pkgs.adwaita-qt6`](\n    https://search.nixos.org/packages?show=adwaita-qt6&sort=relevance&query=adwaita-qt6\n  )\n- [`pkgs.libsForQt5.breeze-qt5`](\n    https://search.nixos.org/packages?show=libsForQt5.breeze-qt5&sort=relevance&query=libsForQt5.breeze-qt5\n  )\n- [`pkgs.libsForQt5.qtstyleplugin-kvantum`](\n    https://search.nixos.org/packages?show=libsForQt5.qtstyleplugin-kvantum&sort=relevance&query=libsForQt5.qtstyleplugin-kvantum\n  )\n- [`pkgs.libsForQt5.qtstyleplugins`](\n    https://search.nixos.org/packages?show=libsForQt5.qtstyleplugins&sort=relevance&query=libsForQt5.qtstyleplugins\n  )\n- [`pkgs.qt6Packages.qt6gtk2`](\n    https://search.nixos.org/packages?show=qt6Packages.qt6gtk2&sort=relevance&query=qt6Packages.qt6gtk2\n  )\n- [`pkgs.qt6Packages.qtstyleplugin-kvantum`](\n    https://search.nixos.org/packages?show=qt6Packages.qtstyleplugin-kvantum&sort=relevance&query=qt6Packages.qtstyleplugin-kvantum\n  )\n",
+    "type": "null or string"
+  }
+}

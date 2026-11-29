@@ -180,9 +180,9 @@ fn new_searcher(
 mod tests {
 
     use super::*;
-    use crate::test_utils::{create_test_finders, BUILTIN_SOURCES_WITH_HTML};
+    use crate::test_utils::{create_test_finders, OPTIONS_JSON_FIXTURES};
 
-    /// Check that we can get, parse and query all online data sources with at least some results.
+    /// Check that we can get, parse and query fixture data sources with at least some results.
     #[test]
     fn test_finders() {
         for mut finder in create_test_finders() {
@@ -200,18 +200,17 @@ mod tests {
 
     #[test]
     fn test_empty_search() {
-        for swh in BUILTIN_SOURCES_WITH_HTML.iter() {
-            // Nix-Darwin
-            let data = swh.data.clone();
+        for fixture in OPTIONS_JSON_FIXTURES.iter() {
+            let data = fixture.data.clone();
             let data_fn = Box::new(move || Ok(data.clone()));
-            let mut f = Finder::new_with_data_fn(swh.source.clone(), Some(data_fn), None, None);
+            let mut f = Finder::new_with_data_fn(fixture.source.clone(), Some(data_fn), None, None);
             assert_eq!(
-            f.find_blocking("asdfasdfasdf", Some(5))
-                .expect("find blocking should not fail")
-                .len(),
-            0,
-            "Either empty searches crash or a search term that was thought to yield no results now does."
-        );
+                f.find_blocking("asdfasdfasdf", Some(5))
+                    .expect("find blocking should not fail")
+                    .len(),
+                0,
+                "Either empty searches crash or a search term that was thought to yield no results now does."
+            );
         }
     }
 }

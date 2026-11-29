@@ -7,7 +7,9 @@ mod project_paths;
 mod user_config;
 pub use app_config::AppConfig;
 pub use project_paths::default_config_file;
-pub use user_config::{default_config_toml, SourceConfig, UserConfig};
+pub use user_config::{
+    default_config_toml, DocUrlStyle, SourceConfig, SourceKind, UserConfig,
+};
 
 pub fn initialize(cli: &Cli) -> Result<AppConfig> {
     // Build user config from config file and possible environment variables

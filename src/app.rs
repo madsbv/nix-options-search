@@ -129,19 +129,19 @@ impl App {
     fn handle_key_event(&mut self, key: KeyEvent) {
         debug!(name: "Handling a key event", key = format!("{key:?}"));
         match (key.code, key.modifiers) {
-            (KeyCode::Right, _) | (KeyCode::Char('l'), KeyModifiers::CONTROL) => {
-                if self.active_page + 1 < self.pages.len() {
-                    self.active_page += 1;
-                    self.input_status = InputStatus::Change;
-                    self.result_list_state.select(None);
-                }
+            (KeyCode::Right, _) | (KeyCode::Char('l'), KeyModifiers::CONTROL)
+                if self.active_page + 1 < self.pages.len() =>
+            {
+                self.active_page += 1;
+                self.input_status = InputStatus::Change;
+                self.result_list_state.select(None);
             }
-            (KeyCode::Left, _) | (KeyCode::Char('h'), KeyModifiers::CONTROL) => {
-                if self.active_page > 0 {
-                    self.active_page -= 1;
-                    self.input_status = InputStatus::Change;
-                    self.result_list_state.select(None);
-                }
+            (KeyCode::Left, _) | (KeyCode::Char('h'), KeyModifiers::CONTROL)
+                if self.active_page > 0 =>
+            {
+                self.active_page -= 1;
+                self.input_status = InputStatus::Change;
+                self.result_list_state.select(None);
             }
             (KeyCode::Down, _) | (KeyCode::Char('j'), KeyModifiers::CONTROL) => {
                 self.result_list_state.next();
@@ -370,7 +370,9 @@ mod tests {
         }
     }
 
-    /// Tests against actual online data to validate production functionality across all sources
+    /// Local-dev only: tests against live documentation sites.
+    ///
+    /// Never run this in CI. Use: `cargo test --features online-tests`
     #[cfg(feature = "online-tests")]
     #[test]
     fn search_each_tab_online() {

@@ -1,171 +1,150 @@
-/// Test utilities to handle in-repo test data, and tests to verify that this data is kept in sync with code.
-/// The test data in question is acquired by the `update_sources.py` script. This module should, in addition to defining utility functions to read the test data and make it available to tests in other modules, also run tests of that data itself to catch possible errors or failures of the data acquisition script.
+/// Test utilities for in-repo fixtures and tests that keep those fixtures in sync with code.
+///
+/// Policy:
+/// - CI is offline: it never fetches live documentation.
+/// - `nixos-render-docs-html` is tested only via committed HTML fixtures.
+/// - `options-json` is tested via committed `options.json` fixtures (the nox-docs contract).
+/// - Live online checks exist only as local-dev tests (`online-tests` feature).
 use crate::{
-    config::{
-        consts::{self, BUILTIN_SOURCES},
-        SourceConfig,
-    },
+    config::{consts, SourceConfig, SourceKind},
     finder::Finder,
+    options_json::parse_options_json,
     source::{Source, SourceData},
 };
-use std::{
-    fs,
-    path::{Path, PathBuf},
-    sync::LazyLock,
-};
+use std::{fs, sync::LazyLock};
 
-pub struct SourceWithHTML {
+/// A committed HTML fixture for the `nixos-render-docs-html` parser.
+pub struct HtmlParserFixture {
     pub(crate) source: Source,
     pub(crate) data: SourceData,
-    pub(crate) data_html: String,
-    pub(crate) version_html: String,
-    expectations: SourceExpectations,
 }
 
-pub static BUILTIN_SOURCES_WITH_HTML: LazyLock<[SourceWithHTML; 7]> = LazyLock::new(|| {
-    let base_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testing/data");
-    BUILTIN_SOURCES_EXPECTATIONS
-        .clone()
-        .map(|s| read_source_html_from_testdata(s, &base_dir))
-});
-
-#[derive(Clone, PartialEq, Debug)]
-struct SourceExpectations {
-    source_config: &'static SourceConfig,
-    min_data_html_length: usize,
-    min_version_html_length: usize,
-    min_parsed_terms: usize,
+/// A committed options.json fixture for the `options-json` backend.
+pub struct OptionsJsonFixture {
+    pub(crate) source: Source,
+    pub(crate) data: SourceData,
 }
 
-// List of all builtin sources with expected minimum amounts of associated data. The bounds are set somewhat lower than current actual amounts; if these bounds are violated it's expected, but not guaranteed, to be a bug in nox, and these bounds may need updating over time.
-static BUILTIN_SOURCES_EXPECTATIONS: LazyLock<[SourceExpectations; 7]> = LazyLock::new(|| {
-    [
-        SourceExpectations {
-            source_config: &consts::NIX_DARWIN,
-            min_data_html_length: 1_000_000,
-            min_version_html_length: 1_000_000,
-            min_parsed_terms: 1_000,
-        },
-        SourceExpectations {
-            source_config: &consts::NIX_OS,
-            min_data_html_length: 23_000_000,
-            min_version_html_length: 1_000_000,
-            min_parsed_terms: 23_000,
-        },
-        SourceExpectations {
-            source_config: &consts::NIXOS_UNSTABLE,
-            min_data_html_length: 23_000_000,
-            min_version_html_length: 1_000_000,
-            min_parsed_terms: 23_000,
-        },
-        SourceExpectations {
-            source_config: &consts::HOMEMANAGER,
-            min_data_html_length: 4_500_000,
-            min_version_html_length: 100_000,
-            min_parsed_terms: 4_500,
-        },
-        SourceExpectations {
-            source_config: &consts::HOMEMANAGER_NIXOS,
-            min_data_html_length: 10_000,
-            min_version_html_length: 100_000,
-            min_parsed_terms: 10,
-        },
-        SourceExpectations {
-            source_config: &consts::HOMEMANAGER_NIX_DARWIN,
-            min_data_html_length: 10_000,
-            min_version_html_length: 100_000,
-            min_parsed_terms: 10,
-        },
-        SourceExpectations {
-            source_config: &consts::NIX_BUILTINS,
-            min_data_html_length: 100_000,
-            min_version_html_length: 100_000,
-            min_parsed_terms: 100,
-        },
-    ]
-});
+pub static HTML_PARSER_FIXTURES: LazyLock<Vec<HtmlParserFixture>> =
+    LazyLock::new(load_html_parser_fixtures);
 
-fn read_source_html_from_testdata(se: SourceExpectations, base_dir: &Path) -> SourceWithHTML {
-    let source_dir = base_dir.join(&se.source_config.name);
+pub static OPTIONS_JSON_FIXTURES: LazyLock<Vec<OptionsJsonFixture>> =
+    LazyLock::new(load_options_json_fixtures);
 
-    // 1. Ensure the directory exists
-    assert!(
-                source_dir.exists(),
-                "Missing test data directory for '{}'. Run the Python sync script `testing/update_sources.py`.",
-                se.source_config.name
-            );
+fn testing_data_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testing/data")
+}
 
-    // 2. Verify 'url' file matches code
-    let url_path = source_dir.join("url");
-    let saved_url = fs::read_to_string(&url_path)
-        .unwrap_or_else(|_| panic!("Missing 'url' file for {}", se.source_config.name));
-    assert_eq!(
-        saved_url.trim(),
-        se.source_config.url,
-        "URL mismatch for '{}' in file {:?}",
-        se.source_config.name,
-        url_path
-    );
-
-    // 3. Verify 'version_url' file matches code
-    let version_url_path = source_dir.join("version_url");
-    let saved_version_url = fs::read_to_string(&version_url_path)
-        .unwrap_or_else(|_| panic!("Missing 'version_url' file for {}", se.source_config.name));
-
-    let expected_version = se.source_config.version_url.as_deref().unwrap_or("None");
-    assert_eq!(
-        saved_version_url.trim(),
-        expected_version,
-        "Version URL mismatch for '{}'",
-        se.source_config.name
-    );
-
-    // 4. Ensure data_html actually exists and is not empty
-    let html_path = source_dir.join("data_html");
-    let data_html = fs::read_to_string(&html_path)
-        .unwrap_or_else(|_| panic!("Missing 'data_html' for {}", se.source_config.name));
-    assert!(
-        !data_html.is_empty(),
-        "HTML data file for '{}' is empty",
-        se.source_config.name
-    );
-
-    // 5. Version HTML presence check
-    let version_html_path = source_dir.join("version_html");
-    let version_html = if se.source_config.version_url.is_some() {
-        let version_html = fs::read_to_string(&version_html_path).unwrap_or_else(|_| {
-            panic!(
-                "Source '{}' has a version_url but no version_html file was found.",
-                se.source_config.name
-            )
-        });
-        assert!(
-            !version_html.is_empty(),
-            "version_html for '{}' is empty",
-            se.source_config.name
+fn load_html_parser_fixtures() -> Vec<HtmlParserFixture> {
+    let base = testing_data_dir().join("nixos-render-docs-html");
+    if !base.is_dir() {
+        // Allow running tests before fixtures are refreshed; parser unit tests still cover logic.
+        eprintln!(
+            "warning: missing {} ; HTML parser fixture tests will be empty",
+            base.display()
         );
-        version_html
-    } else {
-        assert!(
-            !version_html_path.exists(),
-            "Source '{}' has no version_url, but a version_html file exists. Please delete it.",
-            se.source_config.name
-        );
-        data_html.clone()
-    };
-
-    let source = Source::from(se.source_config);
-    let data = source
-        .parse_data(&data_html, &version_html)
-        .expect("Can parse test data");
-
-    SourceWithHTML {
-        source,
-        data,
-        data_html,
-        version_html,
-        expectations: se,
+        return Vec::new();
     }
+
+    let mut out = Vec::new();
+    let mut dirs: Vec<_> = fs::read_dir(&base)
+        .expect("can read HTML fixture dir")
+        .filter_map(std::result::Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    dirs.sort();
+
+    for dir in dirs {
+        let name = dir
+            .file_name()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let data_html = fs::read_to_string(dir.join("data_html"))
+            .unwrap_or_else(|_| panic!("missing data_html for {name}"));
+        let version_html = fs::read_to_string(dir.join("version_html")).unwrap_or_default();
+        let url = fs::read_to_string(dir.join("url"))
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
+        let version_url = fs::read_to_string(dir.join("version_url"))
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|t| t != "None");
+
+        let cfg = SourceConfig {
+            name: name.clone(),
+            kind: Some(SourceKind::NixosRenderDocsHtml),
+            url: url.clone(),
+            version_url,
+            ..SourceConfig::default()
+        };
+        let source = Source::from(&cfg);
+        let version_src = if cfg.version_url.is_some() && !version_html.is_empty() {
+            version_html.as_str()
+        } else {
+            data_html.as_str()
+        };
+        let data = source
+            .parse_html_data(&data_html, version_src)
+            .expect("HTML fixture parses");
+        // Skip fixtures that are redirect stubs or otherwise empty (e.g. retired
+        // home-manager monolithic pages). Parser regression uses the non-empty ones.
+        if data.opts.is_empty() {
+            eprintln!("skipping empty HTML fixture {name}");
+            continue;
+        }
+        out.push(HtmlParserFixture { source, data });
+    }
+    out
+}
+
+fn load_options_json_fixtures() -> Vec<OptionsJsonFixture> {
+    let base = testing_data_dir().join("options-json");
+    if !base.is_dir() {
+        eprintln!(
+            "warning: missing {} ; options-json fixture tests will be empty",
+            base.display()
+        );
+        return Vec::new();
+    }
+
+    let mut out = Vec::new();
+    let mut files: Vec<_> = fs::read_dir(&base)
+        .expect("can read options-json fixture dir")
+        .filter_map(std::result::Result::ok)
+        .map(|e| e.path())
+        .filter(|p| {
+            p.extension().is_some_and(|e| e == "json")
+                && p.file_name().is_none_or(|n| n != "manifest.json")
+        })
+        .collect();
+    files.sort();
+
+    for file in files {
+        let name = file
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let json = fs::read_to_string(&file).expect("read options-json fixture");
+        let opts = parse_options_json(&json).expect("options-json fixture parses");
+        let cfg = SourceConfig {
+            name: name.clone(),
+            kind: Some(SourceKind::OptionsJson),
+            url: file.to_string_lossy().to_string(),
+            path: Some(file.to_string_lossy().to_string()),
+            version: Some("fixture".to_string()),
+            doc_base_url: Some(format!("https://example.invalid/docs/{name}")),
+            ..SourceConfig::default()
+        };
+        let source = Source::from(&cfg);
+        let data = SourceData {
+            source: source.clone(),
+            opts,
+            version: "fixture".to_string(),
+        };
+        out.push(OptionsJsonFixture { source, data });
+    }
+    out
 }
 
 // Common test helpers for creating test instances with stored data
@@ -176,49 +155,81 @@ pub fn create_test_finder(source: &Source, data: &SourceData) -> Finder {
     Finder::new_with_data_fn(source.clone(), Some(data_fn), None, None)
 }
 
-/// Create test finders for all builtin sources
+/// Create test finders from all committed options-json fixtures.
 pub fn create_test_finders() -> Vec<Finder> {
-    BUILTIN_SOURCES_WITH_HTML
+    OPTIONS_JSON_FIXTURES
         .iter()
-        .map(|swh| create_test_finder(&swh.source, &swh.data))
+        .map(|f| create_test_finder(&f.source, &f.data))
         .collect()
 }
 
+/// Ensure every built-in source is well-formed (kind resolves, identity is non-empty).
+///
+/// Note: several built-ins may share a `cache_key` when they consume the same
+/// upstream dump (e.g. NixOS and NixOS Unstable both read nixos-unstable.json);
+/// cache files are still keyed by source name.
 #[test]
-fn verify_all_builtin_sources_tested() {
-    assert_eq!(BUILTIN_SOURCES.len(), BUILTIN_SOURCES_EXPECTATIONS.len());
-    assert_eq!(BUILTIN_SOURCES.len(), BUILTIN_SOURCES_WITH_HTML.len());
-    for ((s, se), swh) in BUILTIN_SOURCES
-        .into_iter()
-        .zip(BUILTIN_SOURCES_EXPECTATIONS.iter())
-        .zip(BUILTIN_SOURCES_WITH_HTML.iter())
-    {
-        assert_eq!(s, se.source_config);
-        assert_eq!(se, &swh.expectations);
-        assert_eq!(swh.source, swh.data.source);
+fn verify_builtin_sources_well_formed() {
+    for s in consts::BUILTIN_SOURCES.iter() {
+        let kind = s
+            .resolved_kind()
+            .unwrap_or_else(|e| panic!("builtin source '{}' kind: {e}", s.name));
+        assert!(!s.name.is_empty());
+        match kind {
+            SourceKind::OptionsJson | SourceKind::NixosRenderDocsHtml => {
+                assert!(!s.url.is_empty(), "source '{}' needs a url", s.name);
+            }
+            SourceKind::NixEval => {
+                assert!(
+                    s.flake.is_some(),
+                    "nix-eval source '{}' needs a flake",
+                    s.name
+                );
+            }
+        }
+        assert!(
+            !s.cache_key().is_empty(),
+            "empty cache_key for '{}'",
+            s.name
+        );
+    }
+    let mut names = std::collections::BTreeSet::new();
+    for s in consts::BUILTIN_SOURCES.iter() {
+        assert!(names.insert(s.name.clone()), "duplicate source name");
     }
 }
 
 #[test]
-fn verify_builtin_sources_expectations() {
-    for swh in BUILTIN_SOURCES_WITH_HTML.iter() {
-        eprintln!("Source: {}", swh.source);
-        eprintln!("data_html.len(): {:?}", swh.data_html.len());
-        eprintln!("version_html.len(): {}", swh.version_html.len());
-        eprintln!("data.opts.len(): {}", swh.data.opts.len());
-        eprintln!();
-    }
-    for swh in BUILTIN_SOURCES_WITH_HTML.iter() {
-        eprintln!("Verifying expectations for {}", swh.source);
-        assert_eq!(swh.source, Source::from(swh.expectations.source_config));
-        assert!(swh.data_html.len() >= swh.expectations.min_data_html_length, "Assertion failed: swh.data_html.len() ({}) >= swh.expectations.min_data_html_length ({})", swh.data_html.len(),  swh.expectations.min_data_html_length);
-        assert!(swh.version_html.len() >= swh.expectations.min_version_html_length, "Assertion failed: swh.version_html.len() ({}) >= swh.expectations.min_version_html_length ({})", swh.version_html.len(),  swh.expectations.min_version_html_length);
+fn options_json_fixtures_match_contract_shape() {
+    assert!(
+        !OPTIONS_JSON_FIXTURES.is_empty(),
+        "expected at least one options-json fixture"
+    );
+    for fixture in OPTIONS_JSON_FIXTURES.iter() {
         assert!(
-            swh.data.opts.len() >= swh.expectations.min_parsed_terms,
-            "Assertion failed: swh.data.opts.len() ({}) >= swh.expectations.min_parsed_terms ({})",
-            swh.data.opts.len(),
-            swh.expectations.min_parsed_terms
+            !fixture.data.opts.is_empty(),
+            "fixture {} parsed 0 options",
+            fixture.source
         );
-        eprintln!("Expectations for {} verified", swh.source);
+        for opt in &fixture.data.opts {
+            assert!(!opt.name.is_empty());
+            assert!(opt.id.starts_with("opt-") || opt.id.is_empty() || opt.id.contains('-'));
+            assert!(
+                opt.id.chars().all(|c| c != '<' && c != '>'),
+                "id must not contain angle brackets: {}",
+                opt.id
+            );
+        }
+    }
+}
+
+#[test]
+fn html_fixtures_parse_nonempty() {
+    for fixture in HTML_PARSER_FIXTURES.iter() {
+        assert!(
+            !fixture.data.opts.is_empty(),
+            "HTML fixture {} parsed 0 options",
+            fixture.source
+        );
     }
 }

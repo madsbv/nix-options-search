@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Changed
 - Bump minimum supported Rust version to 1.88.0
+- **Documentation backends:** sources now have a `kind` describing how option documentation is obtained:
+  - `options-json` (default): Nix module `options.json` dumps (the [nox-docs](https://github.com/madsbv/nox-docs) contract). Supports remote URLs (`.json` / `.json.zst`) and local `path` files.
+  - `nix-eval`: build an `options.json` via `nix build flake#attr` (custom modules / arbitrary versions).
+  - `nixos-render-docs-html`: legacy DocBook XHTML scraping (classic `nixos-render-docs` manuals). No longer the primary path.
+- Built-in sources (NixOS, nix-darwin, home-manager) consume prebuilt dumps from nox-docs Release assets instead of scraping multi-megabyte HTML manuals. Home Manager’s site moved to split mdBook pages and broke the old HTML scraper.
+- New per-source config fields: `kind`, `path`, `flake`, `attr`, `modules`, `doc_base_url`, `doc_url_style`, `version`. Configs that only set `url` / `version_url` still work and default to `nixos-render-docs-html`.
+- Documentation links honour `doc_base_url` + `doc_url_style` (`anchor` or `home-manager-split`).
+
+### Testing
+- CI is offline and never downloads live documentation. HTML scraping is covered only by committed fixtures under `testing/data/nixos-render-docs-html/`.
+- `options-json` parsing is covered by committed fixtures under `testing/data/options-json/` (aligned with the nox-docs `options-json-v1` schema vendored at `testing/schemas/`).
+- Live end-to-end checks remain available locally via `cargo test --features online-tests` and are **not** run in CI.
 
 ### Removed
 - `default.nix`. Use the flake instead (`nix build`, `nix run`)

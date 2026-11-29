@@ -78,7 +78,38 @@ A configuration file in TOML format can be specified with the `--config` flag. O
 
 Run `nox print-config default` to print the default configuration, with documentation of all options, to `stdout`, or `nox print-config --write default` to write this default configuration to the default location of `nox.toml` as defined above.
 
-The configuration supports enabling/disabling caching and logging, as well as customizing the policies for those; as well as customizing which tabs are shown in nox in what order, and adding custom tabs
+The configuration supports enabling/disabling caching and logging, as well as customizing the policies for those; as well as customizing which tabs are shown in nox in what order, and adding custom tabs.
+
+### Documentation sources
+
+Each `[[sources]]` entry has a `kind` describing how option docs are loaded:
+
+| `kind` | Input | Notes |
+| --- | --- | --- |
+| `options-json` | `url` (remote `.json`/`.json.zst`) or `path` (local file) | Default. Compact Nix module dumps from [nox-docs](https://github.com/madsbv/nox-docs) or `nixosOptionsDoc`. |
+| `nix-eval` | `flake` + optional `attr` / `modules` | Evaluate Nix locally to produce `options.json` (custom modules, exact versions). |
+| `nixos-render-docs-html` | `url` of a `nixos-render-docs` DocBook HTML page | Legacy HTML scraping. |
+
+If `kind` is omitted it is inferred from the other fields. Optional `doc_base_url` and `doc_url_style` (`anchor` or `home-manager-split`) control where `<enter>` opens documentation.
+
+Example, loading a local dump:
+
+```toml
+[[sources]]
+name = "My system"
+kind = "options-json"
+path = "/path/to/options.json"
+```
+
+Example, evaluating a flake (requires `nix` on PATH):
+
+```toml
+[[sources]]
+name = "home-manager @ my pin"
+kind = "nix-eval"
+flake = "github:nix-community/home-manager"
+attr = "docs-json"
+```
 
 ## Contributing
 

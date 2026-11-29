@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/madsbv/nox-docs/schemas/options-json-v1.schema.json",
+  "title": "nox options.json contract v1",
+  "description": "Stable contract for Nix module option dumps (nixosOptionsDoc / optionAttrSetToDocList) consumed by nox. Owned by nox-docs; nox is tested against this schema.",
+  "type": "object",
+  "additionalProperties": { "$ref": "#/$defs/option" },
+  "$defs": {
+    "optionName": {
+      "type": "string",
+      "description": "Dotted option location, e.g. programs.git.enable or fileSystems.<name>.options",
+      "minLength": 1
+    },
+    "markdownString": {
+      "type": "string",
+      "description": "CommonMark (or plain text) documentation"
+    },
+    "literalExpression": {
+      "type": "object",
+      "required": ["_type", "text"],
+      "additionalProperties": true,
+      "properties": {
+        "_type": {
+          "type": "string",
+          "enum": ["literalExpression", "literalMD", "literalDocBook"]
+        },
+        "text": {
+          "type": "string",
+          "description": "Nix expression text (literalExpression) or Markdown (literalMD)"
+        }
+      }
+    },
+    "value": {
+      "description": "A default or example value. Newer nixpkgs wraps these in literal* objects; older dumps may use plain JSON values.",
+      "oneOf": [
+        { "$ref": "#/$defs/literalExpression" },
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array" },
+        {
+          "type": "object",
+          "not": {
+            "anyOf": [
+              { "required": ["_type"] },
+              { "required": ["text"] }
+            ]
+          }
+        }
+      ]
+    },
+    "declaration": {
+      "description": "Where an option is declared. Newer dumps use objects with name+url; older dumps use bare path strings.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": true,
+          "properties": {
+            "name": { "type": "string" },
+            "url": { "type": "string" }
+          }
+        },
+        { "type": "string" }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "required": ["loc", "description", "type", "declarations"],
+      "additionalProperties": true,
+      "properties": {
+        "loc": {
+          "type": "array",
+          "description": "Attribute path components of the option name",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "description": { "$ref": "#/$defs/markdownString" },
+        "type": {
+          "type": "string",
+          "description": "Human-readable type of the option"
+        },
+        "default": { "$ref": "#/$defs/value" },
+        "example": { "$ref": "#/$defs/value" },
+        "declarations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/declaration" }
+        },
+        "readOnly": { "type": "boolean" },
+        "relatedPackages": {
+          "description": "Optional Markdown describing related packages",
+          "oneOf": [
+            { "$ref": "#/$defs/markdownString" },
+            { "type": "array" },
+            { "type": "object" }
+          ]
+        }
+      }
+    }
+  }
+}

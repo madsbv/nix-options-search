@@ -1,0 +1,66 @@
+{
+  "programs.git.enable": {
+    "loc": ["programs", "git", "enable"],
+    "description": "Whether to enable Git.",
+    "type": "boolean",
+    "default": {
+      "_type": "literalExpression",
+      "text": "false"
+    },
+    "example": {
+      "_type": "literalExpression",
+      "text": "true"
+    },
+    "declarations": [
+      {
+        "name": "<home-manager/modules/programs/git.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/programs/git.nix"
+      }
+    ],
+    "readOnly": false
+  },
+  "home.shell.enableBashIntegration": {
+    "loc": ["home", "shell", "enableBashIntegration"],
+    "description": "Whether to enable Bash integration.\n",
+    "type": "boolean",
+    "default": {
+      "_type": "literalMD",
+      "text": "true if Bash is enabled"
+    },
+    "declarations": [
+      {
+        "name": "<home-manager/modules/home/shell.nix>",
+        "url": "https://github.com/nix-community/home-manager/blob/master/modules/home/shell.nix"
+      }
+    ],
+    "readOnly": false
+  },
+  "fileSystems.<name>.options": {
+    "loc": ["fileSystems", "<name>", "options"],
+    "description": "Options used to mount the file system.",
+    "type": "non-empty (list of string (with check: non-empty))",
+    "default": {
+      "_type": "literalExpression",
+      "text": "[\n  \"defaults\"\n]"
+    },
+    "example": {
+      "_type": "literalExpression",
+      "text": "[\n  \"data=journal\"\n]"
+    },
+    "declarations": ["nixos/modules/tasks/filesystems.nix"],
+    "readOnly": false,
+    "relatedPackages": "- [`pkgs.tmux`](\n    https://search.nixos.org/packages?show=tmux&sort=relevance&query=tmux\n  )\n"
+  },
+  "_module.args": {
+    "loc": ["_module", "args"],
+    "description": "Additional arguments passed to each module.",
+    "type": "lazy attribute set of raw value",
+    "declarations": [
+      {
+        "name": "<nixpkgs/lib/modules.nix>",
+        "url": "https://github.com/NixOS/nixpkgs/blob/master/lib/modules.nix"
+      }
+    ],
+    "readOnly": false
+  }
+}

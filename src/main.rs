@@ -11,6 +11,7 @@ mod config;
 mod finder;
 mod logging;
 mod opt_display;
+mod options_json;
 mod parsing;
 mod source;
 mod tui;
